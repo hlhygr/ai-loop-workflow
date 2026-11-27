@@ -4,16 +4,33 @@ AI Loop 根据用户目标自动分诊、发现当前环境的能力并按需加
 
 ## 开始使用
 
-从 [GitHub 仓库](https://github.com/hlhygr/ai-loop-workflow) 下载源码，或克隆到本地：
+把工作流下载到 Agent 能读取的位置。使用 Git 时可以运行下面的命令，最后一行会显示仓库的绝对路径。
 
 ```bash
 git clone https://github.com/hlhygr/ai-loop-workflow.git
 cd ai-loop-workflow
+pwd -P
 ```
 
-把 [统一入口](skills/dispatch-ai-loop-workflow/SKILL.md) 提供给 Agent，或让宿主将它作为项目/会话指令。之后直接描述目标，例如“分析这个报错”“完成这个需求”“审查这些改动”或“继续这个计划”。入口自行选择必要能力，随着证据变化调整流程。
+### 在一次会话中使用
 
-支持技能发现的宿主可接入本仓库的三个技能目录；已有的用户领域技能继续由宿主管理。核心只根据实际目录和能力选择调用，不要求固定技能名称或个人目录。纯对话环境需由用户提供入口及按需引用的内容；无法读取、执行或持久化的部分会明确报告。
+在你实际要处理的业务项目中打开 Agent，把下面这句话与任务一起发给它。将 `/path/to/ai-loop-workflow` 换成上一步显示的目录。
+
+> 请读取 `/path/to/ai-loop-workflow/skills/dispatch-ai-loop-workflow/SKILL.md`，按其中的规则处理本次任务。
+
+这个[入口](skills/dispatch-ai-loop-workflow/SKILL.md)会根据任务决定何时读取同仓库的 planning、审查技能和其他说明。若宿主只能对话，可以先提供入口文件的内容，再按任务需要提供它引用的文件。
+
+### 在同一项目中长期使用
+
+如果宿主支持项目级 `AGENTS.md`，将下面一行追加到**业务项目根目录**的 `AGENTS.md`，保留项目已有规则。文件不存在时可以新建。将示例路径换成 Agent 在该项目中能读取的实际路径。
+
+```markdown
+处理本项目任务时，使用 `/path/to/ai-loop-workflow/skills/dispatch-ai-loop-workflow/SKILL.md` 作为工作流入口，按任务需要加载其中引用的技能。
+```
+
+在业务项目中新开会话即可直接描述任务。首次接入时，可以问 Agent：“请按本项目的配置打开 AI Loop 入口，告诉我实际读取的文件路径，以及什么情况下会加载 planning。”核对返回的路径是否指向刚下载的仓库。团队共用项目指令时，可约定一致的目录布局，并在指令中写明从业务项目根目录到入口的相对路径。
+
+使用其他宿主时，可把同一句指令放入该宿主的项目指令配置。需要通过 Codex 的技能目录发现三个核心技能，或配置生命周期 hook 时，参见 [Codex 接入说明](adapters/codex/README.md)。
 
 ## 结构与规范
 
