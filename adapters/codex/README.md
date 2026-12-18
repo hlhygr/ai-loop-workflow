@@ -8,6 +8,16 @@
 
 在项目或会话指令中引用 `skills/dispatch-ai-loop-workflow/SKILL.md` 作为统一入口。已加载的入口不每轮重复读取；简单任务由入口直接处理，其他模块按需加载。具体发现机制需在当前宿主验证。
 
+## 浏览器工具切换
+
+优先使用用户指定的浏览器、标签页和会话。未指定浏览器时优先复用当前 Chrome 会话。用户提供 URL 时先查找并复用匹配的标签页，确认不存在后再打开原链接。
+
+- 优先使用官方 Computer Use（`cua_repl`）。首次不可用时，重连原会话最多 3 次，任一次成功就继续使用。
+- 对 Chrome 普通网页，若连续 3 次重连均失败，或官方工具已连接但缺少所需能力，自动切换到已配置且已授权的 CLI Chrome Use（原 CLI Computer Use，`codex-local-chrome`），无需再次询问。切换后在原 Chrome 会话中重新定位目标标签页，核对页面状态后继续，避免重复执行已生效的操作。
+- 使用 CLI Chrome Use 时，优先用 `read_elements` 读取表格、下拉选项和弹窗，用 `inspect_element` 检查计算样式、真实悬停和匹配的 CSS 规则。按需启用扩展内置调试无需另行询问。
+- 只有确认 CLI Chrome Use 无法满足当前任务，且必须使用独立 Chrome DevTools MCP（`chrome-devtools`）才能完成时，才询问用户是否切换。说明具体缺口、为什么需要 DevTools 及对当前会话的影响，获得明确同意后再调用。不要仅因一次读取失败或操作更方便就提议切换。
+- 改用其他工具、更换浏览器或使用独立会话前，仍须说明对登录态、环境或复现条件的影响并取得用户明确同意。
+
 ## Reviewer
 
 创建独立 Reviewer 时使用 `fork_turns="none"`，省略 `model` 和 `reasoning_effort` 以采用当前宿主配置；用户明确指定时仅按其要求设置对应字段。提供原始目标、对象、基线、约束和验证证据，并加 `[EVIDENCE_REVIEW_SUBAGENT=1]`。接到标记的 Reviewer 直接执行审查，不继续派生。
